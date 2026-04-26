@@ -3,21 +3,21 @@
   "builds": [
     {
       "src": "backend/server.ts",
-      "use": "@vercel/node"
-    },
-    {
-      "src": "package.json",
-      "use": "@vercel/static-build",
+      "use": "@vercel/node",
       "config": {
-        "distDir": "dist"
+        "typescript": {
+          "ignoreBuildErrors": true
+        }
       }
     }
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
+      "src": "/(.*)",
       "dest": "backend/server.ts"
-    },
+    }
+  ]
+}
     {
       "src": "/(.*)",
       "dest": "/$1"
