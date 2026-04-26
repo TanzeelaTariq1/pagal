@@ -3,12 +3,7 @@
   "builds": [
     {
       "src": "backend/server.ts",
-      "use": "@vercel/node",
-      "config": {
-        "typescript": {
-          "ignoreBuildErrors": true
-        }
-      }
+      "use": "@vercel/node"
     }
   ],
   "routes": [
@@ -18,9 +13,4 @@
     }
   ]
 }
-    {
-      "src": "/(.*)",
-      "dest": "/$1"
-    }
-  ]
 }
