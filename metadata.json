@@ -1,0 +1,6 @@
+{
+  "name": "Tern Technologies",
+  "description": "Tern Technologies (Private) Limited - Premium IT Hardware and Gadgets ecommerce platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["ecommerce", "real-time", "auth", "admin-dashboard"]
+}

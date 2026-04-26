@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Functions
+    function isSignedIn() { return request.auth != null; }
+    function isVerified() { return isSignedIn() && request.auth.token.email_verified == true; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function isAdmin() { return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // User Profile Rules
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.uid == userId &&
+               data.email is string &&
+               data.role in ['user', 'admin'] &&
+               data.createdAt is timestamp;
+      }
+      
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming()) && incoming().role == 'user';
+      allow update: if isSignedIn() && request.auth.uid == userId && isValidUser(incoming()) && 
+                    incoming().role == existing().role && 
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL']);
+    }
+
+    // Product Rules
+    match /products/{productId} {
+      function isValidProduct(data) {
+        return data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+               data.price is number && data.price >= 0 &&
+               data.stock is int && data.stock >= 0 &&
+               data.category is string &&
+               data.imageURL is string &&
+               data.ageGroup in ['Under 3s', '3-5', '6-9', '9-12'] &&
+               data.isFeatured is bool &&
+               data.createdAt is timestamp;
+      }
+
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(incoming()) && isValidId(productId);
+      allow update: if isAdmin() && isValidProduct(incoming()) &&
+                    incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin();
+    }
+
+    // Order Rules
+    match /orders/{orderId} {
+      function isValidOrder(data) {
+        return data.userId == request.auth.uid &&
+               data.items is list && data.items.size() > 0 && data.items.size() <= 50 &&
+               data.totalAmount is number && data.totalAmount >= 0 &&
+               data.status in ['pending', 'paid', 'shipped', 'delivered', 'cancelled'] &&
+               data.shippingAddress is map &&
+               data.paymentMethod in ['JazzCash', 'Easypaisa', 'Cash on Delivery'] &&
+               data.createdAt is timestamp;
+      }
+
+      allow get: if isSignedIn() && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidOrder(incoming()) && isValidId(orderId);
+      allow update: if isAdmin() || (
+        isSignedIn() && existing().userId == request.auth.uid &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status']) &&
+        existing().status == 'pending' &&
+        incoming().status == 'cancelled'
+      );
+    }
+
+    // Category Rules
+    match /categories/{categoryId} {
+      function isValidCategory(data) {
+        return data.name is string && data.name.size() > 0 &&
+               data.icon is string &&
+               data.color is string;
+      }
+
+      allow read: if true;
+      allow create, update, delete: if isAdmin() && isValidCategory(incoming()) && isValidId(categoryId);
+    }
+  }
+}
