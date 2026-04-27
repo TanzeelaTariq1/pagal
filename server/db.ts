@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { Product } from './models/Product';
 import { Category } from './models/Category';
 import { MONGODB_URI } from './config';
-import { HARDWARE_PRODUCTS, HARDWARE_CATEGORIES } from '../src/lib/seedData';
+import { HARDWARE_PRODUCTS, HARDWARE_CATEGORIES } from '../lib/seedData';
 
 export async function connectDB() {
   if (!MONGODB_URI) {

@@ -1,25 +1,20 @@
-# Tern Technologies - Run System TODO
+# Fix Vercel 404 Serverless Config - TODO
 
-## Information Gathered
-- Frontend: Complete React SPA (Shop, Cart, Checkout, Admin, Orders, Wishlist, Warranty, etc.)
-- Backend: `server.ts` exists but imports non-existent files (`./server/db`, `./server/routes/*`)
-- Missing: All database models, API routes, auth middleware, MongoDB connection
-- `.env.example` provides: MongoDB URI, JWT secret, SMTP creds, Gemini API key placeholder
-- `node_modules` is missing
+## Steps
+- [x] 1. Replace `vercel.json` to point to `api/index.ts`
+- [x] 2. Update `api/index.ts` to add CORS import and middleware
+- [x] 3. Fix `server/db.ts` import path (`../src/lib/seedData` → `../lib/seedData`)
+- [x] 4. Update `tsconfig.json` with `esModuleInterop`, `strict: false`, `target: ES2020`
+- [x] 5. Install `cors` and `@types/cors`
+- [ ] 6. Stage, commit, and push to GitHub
 
-## Plan
-1. Remove empty `backend/server` file and create proper directory structure
-2. Create `backend/server/db.ts` — MongoDB connection via mongoose
-3. Create Mongoose models — User, Product, Order, Category, Review, Warranty, Setting
-4. Create `backend/server/middleware/auth.ts` — JWT verification middleware
-5. Create API routes:
-   - `authRoutes.ts` — register, login, me
-   - `productRoutes.ts` — CRUD products + categories
-   - `orderRoutes.ts` — CRUD orders
-   - `warrantyRoutes.ts` — CRUD warranties
-   - `featureRoutes.ts` — settings, reviews, cart, wishlist
-6. Create `.env.local` with required environment variables
-7. Install dependencies (`npm install`)
-8. Seed initial data (categories, sample products, admin shipping settings)
-9. Run the app (`npm run dev`)
+## Backend-Only Vercel Deployment Fix (Completed)
+1. **Fix `vercel.json`** — Replaced deprecated `builds`/`routes` with modern `rewrites` syntax
+2. **Fix `api/index.ts`** — Removed `/api` prefix from all Express routes so they map correctly after rewrite
+3. **Fix `server/db.ts`** — Changed import from `../src/lib/seedData` to `../lib/seedData`
+4. **Create `.vercelignore`** — Excludes frontend files (`src/`, `index.html`, `vite.config.ts`, `dist/`) from Vercel deployment
+5. **Git config fixed** — Commit author updated to Mahnoor / mahsafinoor@gmail.com
+
+## Remaining Step
+- [ ] Redeploy on Vercel with Framework Preset = "Other"
 
