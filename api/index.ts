@@ -15,10 +15,6 @@ app.use(cors({
   credentials: true,
 }));
 
-// Database initialization
-connectDB();
-
-// Middleware
 app.use(express.json());
 
 // Logging API requests
@@ -53,14 +49,8 @@ app.all("/api/*", (req, res) => {
   res.status(404).json({ error: "API endpoint not found", path: req.originalUrl });
 });
 
-// For Vercel, we export the app instead of calling app.listen
-// But for local development, we can still listen
-if (process.env.NODE_ENV !== 'production') {
-  const PORT = process.env.PORT || 3000;
-  app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
-  });
-}
+// Connect to database on cold start
+connectDB().catch(console.error);
 
 export default app;
 
